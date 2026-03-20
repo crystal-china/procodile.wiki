@@ -17,6 +17,7 @@ The following options are only available if the supervisor is not already runnin
 * `--stop-when-none` - when enabled, the supervisor process will be stopped when there are no processes monitored.
 * `-x` or `--proxy` - this will enable [[proxy mode|ports-&-proxy]]
 * `-d` or `--dev` - this is the same as specifying `--foreground`, `--brittle`, `--proxy` and `--stop-when-none`. It's ideal when you want to run your application in the foreground when developing it because processes with issues won't just be started blindly.
+* `-e [ENV_FILE]` or `--env=[ENV_FILE]` - Set a env file, by default is `.env` if `ENV_FILE` was not set, will override the environment settings in config and process config(except several procodile specifies env which maintain by procodile itself: PROC_NAME,PID_FILE,APP_ROOT,PORT), all key in the env file is convert to uppercase and must be unique.
 * `--ports` - this allows you request that procodile allocates random ports to your processes. You should provide a list of process names that should have allocated ports. For example: `--ports=web,websocket`.
 
 ## `stop`
