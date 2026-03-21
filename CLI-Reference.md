@@ -61,6 +61,7 @@ If you make changes to your `Procfile` or `Procfile.options` files you can push 
 
 * If you increase or decrease the quantity of processes required, they will be changed the next you start/restart a process or when you run `check_concurrency`.
 * If you change a command, the old command will continue to run until you next `restart`.
+* If you change the proxy settings, it will take effect immediately after you reload.
 * Changes to environment variables will apply next time a process is started.
 * Changes to the restart mode of a process will apply straight away so this will be used on the next restart.
 * Changes to `app_name`, `log_path` and `pid_root` will not be updated until the supervisor is restarted.
