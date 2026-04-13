@@ -19,7 +19,7 @@ worker: bundle exec rake app:worker
 
 Each entry defines a process name and the command to run.
 
-You can also define additional configuration in Procfile.options and Procfile.local (overriding the former).
+You can also define additional configuration in `Procfile.options` and `Procfile.local` (`Procfile.local` overrides `Procfile.options`).
 
 For more details, see [[Configuration|Configuration]]. 
 
@@ -71,9 +71,7 @@ procodile stop -p web
 procodile stop -p web.2
 ```
 
-For scheduled processes, stop -p job disables future runs. If you also want to 
-stop a currently running scheduled instance, stop that instance explicitly, 
-for example `procodile stop -p job.3`.
+For scheduled processes, `stop -p job` disables future runs. If you also want to stop a currently running scheduled instance, stop that instance explicitly, for example `procodile stop -p job.3`.
 
 For command details, see [stop command](CLI-Reference#stop).
 
@@ -134,7 +132,7 @@ Example:
 "cleanup__AT__*/10 * * * * *": bundle exec rake cleanup
 ```
 
-Scheduled processes are not run immediately by `start` or `restart`. They are enabled and then run at the next matching cron time.
+Scheduled processes are not run immediately by `start` or `restart`. They are enabled and then run the next time their schedule matches.
 
 Before relying on a scheduled job, it is often a good idea to run the command once with `procodile run` to make sure it works without errors.
 

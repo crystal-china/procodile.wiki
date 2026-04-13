@@ -1,4 +1,4 @@
-Procodile uses a `Procfile` for process definitions, and optional `Procfile.options` and `Procfile.local` files for configuration.
+Procodile uses a `Procfile` for process definitions, and optional `Procfile.options` and `Procfile.local` files for additional configuration.
 
 ## `Procfile`
 

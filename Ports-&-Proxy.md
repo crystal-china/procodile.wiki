@@ -1,8 +1,8 @@
-Procodile can handle allocation of ports to your process. When you use this, Procodile will simply set a `PORT` environment variable for a process when it is started. You can use the `--ports` option when starting processes to choose how ports should be by allocated. By default, no ports will be allocated (unless the proxy is being used - see below).
+Procodile can handle allocation of ports to your process. When you use this, Procodile will simply set a `PORT` environment variable for a process when it is started. You can use the `--ports` option when starting processes to assign specific ports. By default, no ports will be allocated (unless the proxy is being used - see below).
 
 Port allocation supports both `tcp` and `udp` through the `network_protocol` process option. This only affects how Procodile checks whether a port is available before assigning it.
 
-To allocate ports to processes, just pass the process names to the `--ports` variable when running `procodile start`. For example: `--ports=web,websocket`.
+To assign explicit ports, pass `PROCESS:PORT` pairs to `--ports` when running procodile start. For example: `--ports=web:3001,websocket:3002`. Each entry must include an explicit port.
 
 ## Proxy
 
@@ -20,9 +20,9 @@ Many applications are usually all configured to listen on the same port which ca
 
 ### How do I set it up?
 
-To enable the proxy you need to start the supervisor with the `--proxy` (or `-x` for short) option and you need to add a `proxy_port` in your [[configuration file|configuration]]. When you've done this, stop everything and start it again - you should see that it's listening on your new port.
+To enable the proxy you need to start the supervisor with the `--proxy` (or `-x` for short) option and set `proxy_port` in [[Configuration|Configuration]]. When you've done this, stop everything and start it again - you should see that it's listening on your new port. After proxy mode is already enabled, later changes to process-level proxy settings can be applied with `procodile reload`.
 
-```
+```bash
 $ procodile stop --stop-supervisor
 $ procodile start --proxy
 ```

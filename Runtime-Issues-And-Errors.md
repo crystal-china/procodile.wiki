@@ -75,8 +75,8 @@ This usually happens when Procodile cannot safely continue, for example:
 
 Typical direct error messages include:
 
-* `Procfile not found at ...`
-* `Unknown process 'app1'. A typo?`
-* `Process 'app1' has been removed from the Procfile and cannot be started or restarted. Run `procodile stop -p app1` to stop it.`
-* `Procodile supervisor isn't running`
-* `Control server disconnected. Check procodile.log for details.`
+* Procfile not found at ...
+* Unknown process `app1`. A typo?
+* Process `app1` has been removed from the Procfile and cannot be started or restarted. Run `procodile stop -p app1` to stop it.
+* Procodile supervisor isn't running
+* Control server disconnected. Check procodile.log for details.
