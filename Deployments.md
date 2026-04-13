@@ -98,6 +98,18 @@ This approach uses systemd only as a one-shot bootstrap mechanism to start Proco
 
 Using `-r /path/to/app` is usually enough to avoid setting `WorkingDirectory` in the systemd unit. Procodile uses the application root to load configuration, and when it starts managed processes it also changes into that application root before executing them.
 
+If you deploy through release directories and a `current` symlink, always point Procodile at the stable `current` path rather than a specific release directory. Otherwise, if Procodile is started from a concrete release path, later restarts may continue using that old release instead of the new `current` target.
+
+For example:
+
+```bash
+procodile -r /home/deployer/apps/myapp/current start
+# not
+procodile -r /home/deployer/apps/myapp/releases/20260414-120001 start
+```
+
+Procodile also exposes the resolved application root to managed processes through the `APP_ROOT` environment variable.
+
 ## Starting Without Login
 
 To allow a user service to start even when the user has not logged in, enable lingering for that user:

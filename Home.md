@@ -23,6 +23,5 @@ If you are new to Procodile, start with [[Getting Started|Getting-Started]].
 
 * [[Restart Modes|Restart-Modes]]
 * [[Managing PID Files|PID-Files]]
-* [[The Application Root Path|The-Application-Root-Path]]
 * [[Ports & Proxy|Ports-&-Proxy]]
 * [[Process Tagging|Process-Tagging]]
