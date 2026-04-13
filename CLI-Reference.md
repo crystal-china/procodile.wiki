@@ -1,85 +1,164 @@
-The `procfile` command line tool is your primary way of interacting with Procodile. It handles starting, stopping, restarting as well as providing information about the status of your application. This page outlines each of the commands that are available along with the additional options that they support.
+The `procodile` command line tool is the primary way to interact with your application. It starts and stops processes, reloads configuration, reports status, and manages scheduled jobs.
+This page outlines each of the commands that are available along with the additional options that they support.
 
-Before get involves in the processes, there's one option that can be passed to all of these methods - `--root` or `-r` for short. This specifies the root of your application. If you don't pass one, we will use your current working directory as the root path. 
+All commands accept `--root` (or `-r`) to specify the application root. If omitted, Procodile uses the current working directory.
 
 ## `start`
 
-The `start `command will start all your application's processes. If the Procodile supervisor process is not running, it will first start that for you. The supervisor process is designed to remaining running at all times so you shouldn't need to worry about this.
+`procodile start` starts processes from the current configuration. If the supervisor is not already running, it will be started first.
+The supervisor process is designed to remain running at all times so you shouldn't need to worry about this.
 
-* `-p` or `--processes` - by default all process types will be started, if you'd prefer to only start  certain processes you can pass a list here. For example `web,worker,cron`.
-* `-t` or `--tag` - the tag to assign to any new processes started by this action. See the [[process tagging|Process-Tagging]] page for more information about this.
+* `-d`, `--dev` — this is the same as specifying `--foreground`, `--no-respawn`, `--proxy` and `--stop-when-none`. It's ideal when you want to run your application in the foreground when developing it because processes with issues won't just be started blindly.
+* `-p` or `--processes` - by default all process types will be started, if you'd prefer to only start certain processes you can pass a list here. For example `web,worker,cron`.
 
-The following options are only available if the supervisor is not already running. If it is running, you'll need to stop it and then restart it with the options you need from below.
+* `-t`, `--tag TAGNAME` — assign a tag to newly started processes. See [[Process Tagging|Process-Tagging]].
 
-* `-f` or `--foreground` - this will keep the Procodile application in the foreground rather than running it in the background. If you CTRL+C while running in the foreground, all processes will be stopped.
-* `--clean` - this will remove the contents of your `pids` directory before starting. This avoids the supervisor picking up any old processes and managing them when it shouldn't.
-* `--no-respawn` - this will disable all respawning of processes managed by Procodile. If a process stops working, it will stay like that until started again.
-* `--stop-when-none` - when enabled, the supervisor process will be stopped when there are no processes monitored.
-* `-x` or `--proxy` - this will enable [[proxy mode|ports-&-proxy]]
-* `-d` or `--dev` - this is the same as specifying `--foreground`, `--brittle`, `--proxy` and `--stop-when-none`. It's ideal when you want to run your application in the foreground when developing it because processes with issues won't just be started blindly.
-* `-e [ENV_FILE]` or `--env=[ENV_FILE]` - Set a env file, by default is `.env` if `ENV_FILE` was not set, will override the environment settings in config and process config(except several procodile specifies env which maintain by procodile itself: PROC_NAME,PID_FILE,APP_ROOT,PORT), all key in the env file is convert to uppercase and must be unique.
-* `--ports` - this allows you request that procodile allocates random ports to your processes. You should provide a list of process names that should have allocated ports. For example: `--ports=web,websocket`.
+The following options are only used when the supervisor itself is being started:
+
+* `-f`, `--foreground` — this will keep the Procodile application in the foreground rather than running it in the background. Pressing `CTRL+C` stops the supervisor and all managed processes.
+* `--clean` — remove the PID directory before starting. This avoids the supervisor picking up any old processes and managing them when it shouldn't.
+* `--no-respawn` — this will disable all respawning of processes managed by Procodile. If a process stops working, it will stay like that until started again.
+* `--no-supervisor` — do not start the supervisor if it is not already running.
+* `--no-processes` — start only the supervisor. Do not start any processes.
+* `--stop-when-none` — stop the supervisor when there are no processes being monitored.
+* `-x`, `--proxy` — enable proxy mode. See [[Ports & Proxy|Ports-&-Proxy]].
+* `--env-file [ENV_FILE]` — load and override the supervisor's environment variables from an env file. If no file is provided, `.env` is used. See [[Environment Files|Environment-Files]].
+* `--ports PROCESS:PORT,...` — assign explicit ports to processes when the supervisor starts. For example: `--ports=web:3001,websocket:3002`.
+
+### Start and Scheduled Processes
+
+Scheduled processes are not executed immediately by `start`. Starting them enables their schedules and allows them to run at the next matching cron time.
+
+If you run `start -p some_scheduled_job`, the job is enabled again, but it is still not executed immediately.
 
 ## `stop`
 
-This will stop your application's processes. By default, the Procodile supervisor process will continue to run in the background and will await your instructions.
+`procodile stop` stops running processes. By default, the supervisor keeps running in the background.
 
-* `-p` or `--processes` - by default all process types will be stopped, if you'd prefer to only stop certain processes you can pass a list here. You can stop individual types or instances. For example `web.2,worker` to stop the web.2 process and all worker processes.
-* `-s` or `--stop-supervisor` - when stopping, the supervisor will remain running but if you'd like to stop it when all processes are stopped you can pass this option.
-* `--wait` - rather than returning immediately, the program will wait until all processes and the supervisor have stopped before exiting.
+* `-p`, `--processes a,b,c` - by default all process types will be stopped, if you'd prefer to only stop certain processes you can pass a list here. You can stop individual types or instances. For example `web.2,worker` to stop the web.2 process and all worker processes.
+* `-s`, `--stop-supervisor` — stop the supervisor after all managed processes have stopped.
+* `--wait` — wait until the supervisor has stopped before returning.
+
+### Stopping Scheduled Processes
+
+For scheduled processes, `stop -p job` disables future runs. If you also want to stop a currently running scheduled instance, stop that instance explicitly, for example `procodile stop -p job.3`.
+
+### Stop and Removed Processes
+
+If a process has been removed from the `Procfile` but is still running, `stop -p process_name` is still allowed. This is the supported way to terminate a removed-but-still-running process.
 
 ## `restart`
 
-This will restart your application's processes. This is usually run the most frequently and will likely be used each time you deploy code or make changes to your application code.
+`procodile restart` restarts configured processes and also ensures the configured quantity is correct.
 
-When restarting, Procodile will also ensure that the application is running the correct number of processes based on the `quantity` options specified in your configuration. If there are too many running when you restart, it'll stop them. If there aren't enough, it'll start some more.
+By default, Procodile sends `TERM`, waits for the process to stop, and then starts a replacement. This is the default and safest restart mode. Other modes can help support zero-downtime deployments. See [[Restart Modes|Restart-Modes]].
 
-* `-p` or `--processes` - by default all process types will be restarted, if you'd prefer to only restart certain processes you can pass a list here. You can restart individual types or instances. For example `web.2,worker` to restart the web.2 process and all worker processes.
-* `-t` or `--tag` - the tag to assign to any new processes started by this action. See the [[process tagging|Process-Tagging]] page for more information about this.
+* `-p`, `--processes a,b,c` — by default all process types will be restarted, if you'd prefer to only restart certain processes you can pass a list here. You can restart individual types or instances. For example `web.2,worker` to restart the web.2 process and all worker processes.
+* `-t`, `--tag TAGNAME` — assign a tag to newly started processes. See the [[Process Tagging|Process-Tagging]] page for more information about this.
+
+### Restart and Scheduled Processes
+
+Scheduled processes are handled differently:
+
+* `restart -p scheduled_job` does not execute the job immediately.
+* Instead, it reloads and re-enables the schedule for that job.
+* A full `restart` skips scheduled processes that are currently running. They are not restarted as normal long-running processes.
+
+### Restart and Removed Processes
+
+Restart only operates on process names that still exist in the current configuration.
+
+If a process has been removed from the `Procfile`, `restart -p that_process` will fail with a message explaining that the process has been removed and can only be stopped.
+
+During a full `restart`, removed-but-still-running processes are skipped and reported as such in the command output.
 
 ## `status`
 
-This command will display the full status of all processes plus the supervisor process. It includes:
+`procodile status` prints the current state of the supervisor and all known processes.
 
-* A full process list including the status of processes, the time they started, their PIDs, the number of times they have been re-spawned and their tag.
-* A list of active environment variables
-* Details about the supervisor process and your application root directory.
+It includes:
 
-You can pass `--json` to this method to receive all status information as a JSON hash.
+* process configuration details
+* instance status, PIDs, and respawn counts
+* environment information
+* supervisor information
+* runtime issues, when present
 
-You can pass `--simple` to this method to receive a simple output about the current state of everything. This is a single word (`OK`, `Issues` or `NotRunning`) followed by a description of the state.
+`procodile status --simple` prints a condensed single-line summary:
+
+* `OK`
+* `Runtime Issues`
+* `Issues`
+* `NotRunning`
+
+Additional output formats:
+
+* `--json` — machine-readable JSON
+* `--json-pretty` — pretty-printed JSON
+
+### Status and Scheduled Processes
+
+Scheduled processes include schedule-specific fields such as:
+
+* `Schedule`
+* `Last Started At`
+* `Last Finished At`
+* `Last Exit Status`
+* `Last Run Duration`
+
+They do not display daemon-only fields such as quantity or restart mode.
+
+### Status and Proxy Information
+
+Status output includes supervisor-level proxy state and process-level proxy listener settings:
+
+* `Proxy Enabled` — whether the supervisor was started with proxy mode enabled
+* `Proxy Listener` — the configured proxy address and port for a process
+
+### Status and Removed Processes
+
+If a process has been removed from the `Procfile` but is still running, `status` will show that explicitly.
 
 ## `check_concurrency`
 
-If you make changes to the quantity of processes in your config files and wish to start/stop processes to match without running a full restart, you can use this method. It will compare the running processes against the quantities desired in the configuration files and start/stop as appropriate.
+`procodile check_concurrency` compares the running process counts against the configured quantities and starts or stops normal long-running processes as needed.
 
-* `--no-reload` - by default, running `check_concurrency` will reload the configuration before checking. You can pass this option to simply check concurrency against that data in memory from the last time the config was loaded.
+It does not drive scheduled processes.
+
+* `--no-reload` — skip reloading configuration before checking.
 
 ## `reload`
 
-If you make changes to your `Procfile` or `Procfile.options` files you can push these updates into the running supervisor using the `reload` command.
+`procodile reload` reloads the `Procfile` and the options files into the running supervisor.
 
-* If you increase or decrease the quantity of processes required, they will be changed the next you start/restart a process or when you run `check_concurrency`.
-* If you change a command, the old command will continue to run until you next `restart`.
-* If you change the proxy settings, it will take effect immediately after you reload.
-* Changes to environment variables will apply next time a process is started.
-* Changes to the restart mode of a process will apply straight away so this will be used on the next restart.
-* Changes to `app_name`, `log_path` and `pid_root` will not be updated until the supervisor is restarted.
+Current behavior is:
+
+* command changes take effect for future starts and restarts
+* if the supervisor is already running with proxy mode enabled, process-level proxy listener changes take effect immediately
+* changes to env-file values and configured env values apply to future process starts and restarts
+* restart mode changes apply to the next restart
+* scheduled process changes are applied immediately
+* fixed invalid schedules can be restored with `reload`
+
+If a process is removed from the `Procfile`, Procodile marks it as removed. If it is still running, it remains visible in status output until it is stopped.
+
+For environment precedence and reload behavior, see [[Environment Files|Environment-Files]].
+
+For proxy behavior, see [[Ports & Proxy|Ports-&-Proxy]].
 
 ## `kill`
 
-It is rare you'll need this command. This will look in your `pids` directory and send `KILL` signals to every process mentioned. This is why it's important that the directory is only used for Procodile managed processes. 
+`procodile kill` is an emergency command. It reads PIDs in your `pids` directory and sends `KILL` to those processes. This is why it's important that the directory is only used for Procodile managed processes. 
 
+## `run` or `exec`
 
-## `run`
+`procodile run` executes a one-off command with the configured environment already loaded. `run` and `exec` are equivalent.
 
-This allows you to execute a command with the environment variables you have configured in your `Procfile.options` already set. You might use this for invoking a test suite or another one-off command.
-
-```
+```bash
 procodile run -- bundle exec rake test
-procodile run -E test -- bundle exec rake test
+procodile exec -- bundle exec rake db:migrate
 ```
 
 ## `console`
 
-This runs your configured `console_command` with your environment set. It's basically the same as `run` but you don't need to enter the full console command because it's been pre-configured. Refer to [configuration](https://github.com/adamcooke/procodile/wiki/Configuration) on how to set the command.
+`procodile console` runs your configured `console_command` with the application environment loaded. See [[Configuration|Configuration]] for details.

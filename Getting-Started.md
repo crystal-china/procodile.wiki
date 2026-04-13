@@ -1,65 +1,160 @@
 ## Installing Procodile
 
-Procodile requires Ruby 2.1 or higher so install this in whatever way you feel most comfortable. It's available in most package managers or you can install it from source pretty quickly. Once installed, you'll need to install the Procodile gem. 
+The easiest way to get started is to download a statically compiled `procodile` binary from the GitHub Releases page. At the moment, downloads are provided for AMD64, ARM64, and Apple Darwin builds.
 
+Once installed, verify it is available by running:
+
+```bash
+procodile
 ```
-$ [sudo] gem install procodile
-```
 
-It isn't recommended that you add `procodile` to an application's Gemfile if you have one. It is better practice to run Procodile as a system gem on your local machine and/or server. 
+## Creating a `Procfile`
 
-You can test that Procodile is installed by just running `procodile` from your shell.
-
-## Configuring your application
-
-Procodile knows what processes your applications needs by looking in a `Procfile` in the root of your application. A Procfile looks like this:
+Procodile reads process definitions from a `Procfile` in the application root.
 
 ```yaml
 web: bundle exec puma -C config/puma.rb
 worker: bundle exec rake app:worker
-cron: bundle exec rake app:cron
 ```
 
-It's a simple file which includes a short name for the process followed by the full commanded needed to execute it. There are ways to add lots of additional configuration but we'll cover this later. In most cases Procodile will work just fine with the default configuration and it's a good way to get started.
+Each entry defines a process name and the command to run.
 
-## Starting your application
+You can also define additional configuration in Procfile.options and Procfile.local (overriding the former).
 
-To start your processes, just run the `procodile start` command. By default, this will run each of your process types once. If this is your first time running Procodile, it's probably best to start things in development mode to begin with. This will keep Procodile in the foreground so you can see what's going on.
+For more details, see [[Configuration|Configuration]]. 
 
-```
-$ procodile start --dev
-```
+## Starting Your Application
 
-Your Procfile will now be parsed and the processes started. You'll see any output from STDOUT or STDERR appear as and when it's sent by your processes. Once everything is running, you can press CTRL+C which will terminate all the processes. To run the commands in the background, just go ahead and run the start command without the `--dev`. When you do this, all the log output you saw previously will be saved into a `procodile.log` file in the root of your application.
+`procodile start` immediately starts normal long-running processes.
 
-## Stopping your application
+Scheduled processes are enabled by `start`, but they do not run immediately. They run the next time their schedule matches.
 
-To stop your proceses, just run the `procodile stop` command. This will send a `TERM` signal to each of your applications. You'll see all this happening in your log file. 
+If this is your first time running Procodile, it is usually best to start in development mode first. This keeps Procodile in the foreground so you can see what is happening in the logs.
 
-```
-$ procodile stop
+```bash
+procodile start --dev
 ```
 
-If you find that your processes aren't stopping of their own accord you may need to make adjustments in your application to ensure it terminates whenever it receives the `TERM` signal.
+To start in the background, similar to [Foreman](https://github.com/theforeman/foreman):
 
-## Restarting your application
-
-Now your application is starting & stopping successfully, we can move onto the fun bit... restarting. Whenever you deploy your application or make changes you may need to restart your processes. 
-
-```
-$ procodile restart
+```bash
+procodile start
 ```
 
-By default, this will send all your running processes `TERM` signal and then wait for them to stop and start new processes in their place. While this is the default and the safest, there are a number of other methods which we'll explore later which help with ensuring zero-downtime deployments. 
+When you do this, all the log output you saw previously will be saved into a `procodile.log` file in the root of your application.
 
-## Getting the status
+For command details, see [start command](CLI-Reference#start).
 
-Procdile can tell you its current status by running the `status` command. This will show the status for all processes that are being supervised by Procodile.
+### Loading an Env File
 
+You can load environment variables from an env file when starting the supervisor:
+
+```bash
+procodile start --env-file
+procodile start --env-file .env.production
 ```
-$ procodile status
+
+If no file is given, `.env` is used. For precedence rules and file-loading behavior, see [[Environment Files|Environment-Files]].
+
+## Stopping Processes
+
+To stop all running processes:
+
+```bash
+procodile stop
 ```
 
-## Next steps
+To stop a specific process or instance:
 
-That's the basics covered. 
+```bash
+procodile stop -p web
+procodile stop -p web.2
+```
+
+For scheduled processes, stop -p job disables future runs. If you also want to 
+stop a currently running scheduled instance, stop that instance explicitly, 
+for example `procodile stop -p job.3`.
+
+For command details, see [stop command](CLI-Reference#stop).
+
+## Restarting Processes
+
+To restart configured long-running processes:
+
+```bash
+procodile restart
+```
+
+To restart only selected process types:
+
+```bash
+procodile restart -p web,worker
+```
+
+Scheduled processes behave differently: `restart` reloads and re-enables their schedules, but does not run them immediately. 
+
+For command details, see [restart command](CLI-Reference#restart).
+
+## Checking Status
+
+To inspect the current state:
+
+```bash
+procodile status
+```
+
+For a condensed machine-friendly summary:
+
+```bash
+procodile status --simple
+```
+
+For command details, see [status command](CLI-Reference#status).
+
+## Reloading Configuration
+
+When you change the `Procfile` or the options files, use `procodile reload` to update the running supervisor’s configuration.
+
+```bash
+procodile reload
+```
+
+Changes to scheduled processes take effect immediately.
+Long-running processes pick up configuration changes the next time they are restarted.
+
+For command details, see [reload command](CLI-Reference#reload).
+ 
+## Scheduled Processes
+
+Procodile supports scheduled jobs in addition to normal long-running processes.
+
+Example:
+
+```yaml
+"cleanup__AT__*/10 * * * * *": bundle exec rake cleanup
+```
+
+Scheduled processes are not run immediately by `start` or `restart`. They are enabled and then run at the next matching cron time.
+
+Before relying on a scheduled job, it is often a good idea to run the command once with `procodile run` to make sure it works without errors.
+
+For details, see [[Scheduled Processes|Scheduled-Processes]].
+
+## Runtime Issues
+
+Procodile keeps track of important runtime problems such as:
+
+* processes that fail repeatedly
+* invalid scheduled cron expressions
+* scheduled jobs that repeatedly skip because a previous run is still active
+
+These issues are shown in `status` output and after CLI commands.
+
+For details, see [[Runtime Issues and Errors|Runtime-Issues-And-Errors]].
+
+## Next Steps
+
+* [[Configuration|Configuration]]
+* [[CLI Reference|CLI-Reference]]
+* [[Scheduled Processes|Scheduled-Processes]]
+* [[Runtime Issues and Errors|Runtime-Issues-And-Errors]]

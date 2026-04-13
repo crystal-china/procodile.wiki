@@ -1,5 +1,7 @@
 Procodile can handle allocation of ports to your process. When you use this, Procodile will simply set a `PORT` environment variable for a process when it is started. You can use the `--ports` option when starting processes to choose how ports should be by allocated. By default, no ports will be allocated (unless the proxy is being used - see below).
 
+Port allocation supports both `tcp` and `udp` through the `network_protocol` process option. This only affects how Procodile checks whether a port is available before assigning it.
+
 To allocate ports to processes, just pass the process names to the `--ports` variable when running `procodile start`. For example: `--ports=web,websocket`.
 
 ## Proxy
@@ -7,6 +9,8 @@ To allocate ports to processes, just pass the process names to the `--ports` var
 Procodile has a built-in development-only proxy which allows you to route traffic to the instances of your processes (much like you'll probably do in production). This proxy should only be used in development and is not designed to handle production traffic - you should use something like nginx or HAProxy.
 
 When you enable the proxy for a process, Procodile will listen on the TCP port you specified and pass data from this port to the ports which your process will open.
+
+Procodile's built-in proxy is TCP-only. It does not proxy UDP traffic.
 
 Procodile will provide your process with a port to listen on in the `PORT` environment variable. 
 
