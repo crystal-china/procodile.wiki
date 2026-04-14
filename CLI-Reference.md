@@ -1,7 +1,12 @@
 The `procodile` command line tool is the primary way to interact with your application. It starts and stops processes, reloads configuration, reports status, and manages scheduled jobs.
 This page outlines each of the commands that are available along with the additional options that they support.
 
-All commands accept `--root` (or `-r`) to specify the application root. If omitted, Procodile uses the current working directory.
+All commands accept: 
+
+`--root` (or `-r`) to specify the application root, 
+`--procfile` to specify a non-default Procfile path. 
+
+If omitted, Procodile uses the current working directory and `Procfile`.
 
 ## `start`
 
@@ -10,10 +15,10 @@ The supervisor process is designed to remain running at all times so you shouldn
 
 * `-d`, `--dev` — this is the same as specifying `--foreground`, `--no-respawn`, `--proxy` and `--stop-when-none`. It's ideal when you want to run your application in the foreground when developing it because processes with issues won't just be started blindly.
 * `-p` or `--processes` - by default all process types will be started, if you'd prefer to only start certain processes you can pass a list here. For example `web,worker,cron`.
-
 * `-t`, `--tag TAGNAME` — assign a tag to newly started processes. See [[Process Tagging|Process-Tagging]].
+* `--ports PROCESS:PORT,...` — assign explicit ports to processes when they are started. For example: `--ports=web:3001,websocket:3002`.
 
-The following options are only used when the supervisor itself is being started:
+The following options only apply when the supervisor itself is being started:
 
 * `-f`, `--foreground` — this will keep the Procodile application in the foreground rather than running it in the background. Pressing `CTRL+C` stops the supervisor and all managed processes.
 * `--clean` — remove the PID directory before starting. This avoids the supervisor picking up any old processes and managing them when it shouldn't.
@@ -23,7 +28,6 @@ The following options are only used when the supervisor itself is being started:
 * `--stop-when-none` — stop the supervisor when there are no processes being monitored.
 * `-x`, `--proxy` — enable proxy mode. See [[Ports & Proxy|Ports-&-Proxy]].
 * `--env-file [ENV_FILE]` — load and override the supervisor's environment variables from an env file. If no file is provided, `.env` is used. See [[Environment Files|Environment-Files]].
-* `--ports PROCESS:PORT,...` — assign explicit ports to processes when the supervisor starts. For example: `--ports=web:3001,websocket:3002`.
 
 ### Start and Scheduled Processes
 
@@ -37,11 +41,11 @@ If you run `start -p some_scheduled_job`, the job is enabled again, but it is st
 
 * `-p`, `--processes a,b,c` - by default all process types will be stopped, if you'd prefer to only stop certain processes you can pass a list here. You can stop individual types or instances. For example `web.2,worker` to stop the web.2 process and all worker processes.
 * `-s`, `--stop-supervisor` — stop the supervisor after all managed processes have stopped.
-* `--wait` — wait until the supervisor has stopped before returning.
+* `--wait` — wait until the supervisor has stopped before returning. This is typically used together with `--stop-supervisor`.
 
 ### Stopping Scheduled Processes
 
-For scheduled processes, `stop -p job` disables future runs. If you also want to stop a currently running scheduled instance, stop that instance explicitly, for example `procodile stop -p job.3`.
+For scheduled processes, `stop -p job` disables future runs. If you also want to stop a currently running scheduled instance, stop that instance explicitly, for example `procodile stop -p job.3`. You can get the instance name from `procodile status`, and stopping the instance this way also disables future runs for that scheduled job.
 
 ### Stop and Removed Processes
 
@@ -62,7 +66,7 @@ Scheduled processes are handled differently:
 
 * `restart -p scheduled_job` does not execute the job immediately.
 * Instead, it reloads and re-enables the schedule for that job.
-* A full `restart` skips scheduled processes that are currently running. They are not restarted as normal long-running processes.
+* A full `restart` skips scheduled processes entirely. They are not restarted as normal long-running processes.
 
 ### Restart and Removed Processes
 
@@ -126,6 +130,14 @@ If a process has been removed from the `Procfile` but is still running, `status`
 It does not drive scheduled processes.
 
 * `--no-reload` — skip reloading configuration before checking.
+
+## `log`
+
+`procodile log` shows the main Procodile log by default, or a specific process log when `--process` is provided.
+
+* `-f` — follow the log and print new lines as they are written.
+* `-n LINES` — show the last `LINES` lines.
+* `-p`, `--process PROCESS` — show the log for the given process instead of the main Procodile log.
 
 ## `reload`
 
