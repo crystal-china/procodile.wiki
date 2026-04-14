@@ -45,7 +45,11 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 ### 停止定时进程
 
-对于定时进程，`stop -p job` 会关闭后续运行。如果你还想停止当前正在运行的定时实例，可以显式停止那个实例，例如 `procodile stop -p job.3`。实例名可以通过 `procodile status` 获取，而且用这种方式停止实例时，也会一并关闭这个定时任务后续的运行。
+对于定时进程：
+
+- `job` 表示这个定时任务本身，
+- `job.3` 表示一个当前正在运行的具体实例。实例名可以通过 `procodile status` 获取。
+  停止当前正在运行的定时实例，例如 `procodile stop -p job.3`，也会关闭这个定时任务后续的运行。
 
 ### `stop` 与已从 Procfile 中移除的进程
 
@@ -66,6 +70,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 * `restart -p scheduled_job` 不会立刻执行这个 job。
 * 它只会重新加载并重新启用这个 job 的 schedule。
+* `restart -p scheduled_job.3` 会重启当前正在运行的实例，如果之前被禁用，也会重新开启后续调度。
 * 完整的 `restart` 会整体跳过定时进程。它们不会像普通长期运行进程那样被重启。
 
 ### `restart` 与已从 Procfile 中移除的进程

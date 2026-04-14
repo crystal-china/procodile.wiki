@@ -45,7 +45,11 @@ If you run `start -p some_scheduled_job`, the job is enabled again, but it is st
 
 ### Stopping Scheduled Processes
 
-For scheduled processes, `stop -p job` disables future runs. If you also want to stop a currently running scheduled instance, stop that instance explicitly, for example `procodile stop -p job.3`. You can get the instance name from `procodile status`, and stopping the instance this way also disables future runs for that scheduled job.
+For scheduled processes:
+
+- `job` refers to the scheduled task itself. Running `stop -p job` only disables future runs.
+- `job.3` refers to a specific currently running instance, You can get the instance name from procodile status.
+   Stopping a currently running scheduled instance, for example with `procodile stop -p job.3`, will also disable any future runs of that scheduled task.
 
 ### Stop and Removed Processes
 
@@ -66,6 +70,7 @@ Scheduled processes are handled differently:
 
 * `restart -p scheduled_job` does not execute the job immediately.
 * Instead, it reloads and re-enables the schedule for that job.
+* `restart -p scheduled_job.3` restarts the currently running scheduled instance while also re-enabling future scheduling if it was previously disabled.
 * A full `restart` skips scheduled processes entirely. They are not restarted as normal long-running processes.
 
 ### Restart and Removed Processes

@@ -81,20 +81,22 @@ If this happens repeatedly, Procodile raises a runtime issue so it is visible in
 
 ## Stopping a Scheduled Process
 
+For scheduled processes:
+
+- `job` refers to the scheduled task itself. 
+- `job.3` refers to a specific currently running instance, You can get the instance name from procodile status.
+
+Stopping the scheduled task itself only disables future runs.
+
 ```bash
 procodile stop -p job
 ```
 
-This disables future scheduling without stopping the current run, whether the job is currently running or not.
-
-If you want to stop a running scheduled instance immediately, first get the instance 
-name from `procodile status`, then stop that instance explicitly, for example:
+Stopping a scheduled instance also disables future scheduling for that job.
 
 ```bash
 procodile stop -p job.3
 ```
-
-Stopping a scheduled instance this way also disables future scheduling for that job.
 
 ## Restarting a Scheduled Process
 
@@ -103,6 +105,14 @@ procodile restart -p cleanup
 ```
 
 This reloads the schedule and re-enables it. It does not force an immediate run.
+
+If you want to restart only a currently running scheduled instance, target that instance explicitly:
+
+```bash
+procodile restart -p cleanup.3
+```
+
+This restarts that running instance and, if future scheduling was previously disabled, re-enables it.
 
 ## Status Output
 
