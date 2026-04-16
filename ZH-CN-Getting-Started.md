@@ -2,15 +2,15 @@
 
 最简单的上手方式，就是直接从 GitHub Releases 页面下载静态编译好的 `procodile` 二进制文件。目前提供 AMD64、ARM64 以及 Apple Darwin 的下载包。
 
-安装完成后，可以运行下面的命令确认它已经可用：
+下载完成后，记得将procodile的可执行文件加入PATH。
 
-```bash
-procodile
-```
+>procodile工具还需要在当前运行的目录有 `Procfile` 文件才能正常运行，如下：
 
 ## 创建 `Procfile`
 
 Procodile 会从应用根目录中的 `Procfile` 读取进程定义。
+
+在项目根目录中创建`Procfile`，例如：
 
 ```yaml
 web: bundle exec puma -C config/puma.rb
@@ -41,7 +41,7 @@ procodile start --dev
 procodile start
 ```
 
-这样一来，你刚才在终端里看到的日志输出，就会被保存到应用根目录下的 `procodile.log` 文件中。
+这种情况下，你刚才在终端里看到的日志输出，就会被保存到应用根目录下的 `procodile.log` 文件中。
 
 命令细节见 [start command](ZH-CN-CLI-Reference#start)。
 
