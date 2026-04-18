@@ -68,6 +68,20 @@ procodile reload
 
 新的 schedule 会立即开始生效。
 
+## 增加随机延迟
+
+如果你想让一个定时任务带着随机延迟启动，最简单的做法是自己包一层命令。
+
+例如：
+
+```yaml
+"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 60)); exec bundle exec rake cleanup'
+```
+
+这样不会改变 schedule 本身，只会把真正执行工作的时间随机延后若干秒。
+
+这种写法依赖 `bash`，因为 `$RANDOM` 是 Bash 提供的特性。
+
 ## 重叠运行行为
 
 Procodile 不允许同一个定时进程的运行相互重叠。

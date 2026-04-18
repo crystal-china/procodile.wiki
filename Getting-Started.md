@@ -91,6 +91,8 @@ procodile restart -p web,worker
 
 Scheduled processes behave differently: `restart` reloads and re-enables their schedules, but does not run them immediately. 
 
+If you target a running scheduled instance explicitly, for example `procodile restart -p job.3`, Procodile restarts that instance and also re-enables future scheduling for that job.
+
 For command details, see [restart command](CLI-Reference#restart).
 
 ## Checking Status

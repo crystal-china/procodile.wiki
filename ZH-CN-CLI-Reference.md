@@ -18,6 +18,8 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 * `-t`, `--tag TAGNAME` — 给新启动的进程打上 tag。见 [[进程标签|ZH-CN-Process-Tagging]]。
 * `--ports PROCESS:PORT,...` — 在启动进程时为它们分配明确的端口。例如：`--ports=web:3001,websocket:3002`。
 
+如果要指定目标进程，请使用 `-p/--processes`。像 `procodile start app1` 这样的额外位置参数会直接报错。
+
 以下选项只有在 supervisor 本身被启动时才会生效：
 
 * `-f`, `--foreground` — 让 Procodile 保持在前台运行，而不是放到后台。按 `CTRL+C` 会停止 supervisor 以及所有被管理的进程。
@@ -43,6 +45,8 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 * `-s`, `--stop-supervisor` — 在所有托管进程都停掉之后，再把 supervisor 一起停掉。
 * `--wait` — 等到 supervisor 真正停止之后再返回。这个选项通常和 `--stop-supervisor` 一起使用。
 
+如果要指定目标进程，请使用 `-p/--processes`。像 `procodile stop app1` 这样的额外位置参数会直接报错。
+
 ### 停止定时进程
 
 对于定时进程：
@@ -63,6 +67,8 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 * `-p`, `--processes a,b,c` — 默认会重启所有进程类型。如果你只想重启部分进程，可以传一个列表。你既可以按进程类型重启，也可以按实例重启。例如 `web.2,worker` 会重启 `web.2` 这个实例，以及所有 `worker` 进程。
 * `-t`, `--tag TAGNAME` — 给新启动的进程打上 tag。更多说明见 [[进程标签|ZH-CN-Process-Tagging]]。
+
+如果要指定目标进程，请使用 `-p/--processes`。像 `procodile restart app1` 这样的额外位置参数会直接报错。
 
 ### `restart` 与定时进程
 

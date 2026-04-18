@@ -91,6 +91,8 @@ procodile restart -p web,worker
 
 定时进程的行为不同：`restart` 会重新加载并重新启用它们的调度，但不会立即执行。
 
+如果你显式指定一个正在运行的定时实例，例如 `procodile restart -p job.3`，Procodile 会重启这个实例，同时也会重新开启这个 job 后续的调度。
+
 命令细节见 [restart command](ZH-CN-CLI-Reference#restart)。
 
 ## 查看状态

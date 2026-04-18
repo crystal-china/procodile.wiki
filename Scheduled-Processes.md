@@ -68,6 +68,20 @@ procodile reload
 
 the new schedule becomes active immediately.
 
+## Adding Random Delay
+
+If you want a scheduled job to start with a random delay, the simplest approach is to wrap the command yourself.
+
+For example:
+
+```yaml
+"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 60)); exec bundle exec rake cleanup'
+```
+
+This keeps the schedule itself unchanged, but delays the actual work by a random number of seconds.
+
+This approach depends on `bash` because `$RANDOM` is a Bash feature.
+
 ## Overlap Behavior
 
 Procodile does not allow overlapping runs of the same scheduled process.

@@ -18,6 +18,8 @@ The supervisor process is designed to remain running at all times so you shouldn
 * `-t`, `--tag TAGNAME` — assign a tag to newly started processes. See [[Process Tagging|Process-Tagging]].
 * `--ports PROCESS:PORT,...` — assign explicit ports to processes when they are started. For example: `--ports=web:3001,websocket:3002`.
 
+To target processes, use `-p/--processes`. Extra positional arguments such as `procodile start app1` are rejected.
+
 The following options only apply when the supervisor itself is being started:
 
 * `-f`, `--foreground` — this will keep the Procodile application in the foreground rather than running it in the background. Pressing `CTRL+C` stops the supervisor and all managed processes.
@@ -43,6 +45,8 @@ If you run `start -p some_scheduled_job`, the job is enabled again, but it is st
 * `-s`, `--stop-supervisor` — stop the supervisor after all managed processes have stopped.
 * `--wait` — wait until the supervisor has stopped before returning. This is typically used together with `--stop-supervisor`.
 
+To target processes, use `-p/--processes`. Extra positional arguments such as `procodile stop app1` are rejected.
+
 ### Stopping Scheduled Processes
 
 For scheduled processes:
@@ -63,6 +67,8 @@ By default, Procodile sends `TERM`, waits for the process to stop, and then star
 
 * `-p`, `--processes a,b,c` — by default all process types will be restarted, if you'd prefer to only restart certain processes you can pass a list here. You can restart individual types or instances. For example `web.2,worker` to restart the web.2 process and all worker processes.
 * `-t`, `--tag TAGNAME` — assign a tag to newly started processes. See the [[Process Tagging|Process-Tagging]] page for more information about this.
+
+To target processes, use `-p/--processes`. Extra positional arguments such as `procodile restart app1` are rejected.
 
 ### Restart and Scheduled Processes
 
