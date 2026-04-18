@@ -123,6 +123,8 @@ processes:
     # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
     # 如果存在，可选的第一个字段是 second。
     at: "*/10 * * * * *"
+    # 每次调度运行都会在这里指定的秒数范围内随机向后延迟。
+    random_delay: 600
 ```
 
 ### `Procfile.local`
@@ -145,6 +147,7 @@ processes:
 processes:
   cron_cleanup:
     at: "*/10 * * * * *"
+    random_delay: 600
 ```
 
 这和在 `Procfile` 里写成 `cron_cleanup__AT__*/10 * * * * *` 是等价的。

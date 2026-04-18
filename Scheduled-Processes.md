@@ -70,12 +70,25 @@ the new schedule becomes active immediately.
 
 ## Adding Random Delay
 
-If you want a scheduled job to start with a random delay, the simplest approach is to wrap the command yourself.
+Procodile also supports `random_delay` for scheduled processes in the options files. The value is in seconds and only delays execution forward.
 
 For example:
 
 ```yaml
-"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 60)); exec bundle exec rake cleanup'
+processes:
+  cleanup:
+    at: "*/10 * * * * *"
+    random_delay: 600
+```
+
+This is roughly equivalent to wrapping the command with something like `sleep $((RANDOM % 600))` before running the real work.
+
+If you want to do it manually, the simplest approach is to wrap the command yourself.
+
+For example:
+
+```yaml
+"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 600)); exec bundle exec rake cleanup'
 ```
 
 This keeps the schedule itself unchanged, but delays the actual work by a random number of seconds.

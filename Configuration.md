@@ -129,6 +129,8 @@ processes:
     # Run this process on a schedule. The cron expression uses five or six
     # space-separated fields. If present, the optional first field is second.
     at: "*/10 * * * * *"
+    # Randomly delay each scheduled run by up to this many seconds.
+    random_delay: 600
 ```
 
 ### `Procfile.local`
@@ -150,6 +152,7 @@ You can also define schedules in options files instead of in the `Procfile`:
 processes:
   cron_cleanup:
     at: "*/10 * * * * *"
+    random_delay: 600
 ```
 
 This is equivalent to defining the process as `cron_cleanup__AT__*/10 * * * * *` in the `Procfile`.

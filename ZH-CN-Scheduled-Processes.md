@@ -70,12 +70,25 @@ procodile reload
 
 ## 增加随机延迟
 
-如果你想让一个定时任务带着随机延迟启动，最简单的做法是自己包一层命令。
+Procodile 也支持在 options files 里为定时进程配置 `random_delay`。这个值的单位是秒，并且只会向后延迟执行。
 
 例如：
 
 ```yaml
-"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 60)); exec bundle exec rake cleanup'
+processes:
+  cleanup:
+    at: "*/10 * * * * *"
+    random_delay: 600
+```
+
+它大致等价于在真正执行命令前，先做一次类似 `sleep $((RANDOM % 600))` 的随机等待。
+
+如果你想手动实现，最简单的做法是自己包一层命令。
+
+例如：
+
+```yaml
+"cleanup__AT__*/10 * * * * *": bash -lc 'sleep $((RANDOM % 600)); exec bundle exec rake cleanup'
 ```
 
 这样不会改变 schedule 本身，只会把真正执行工作的时间随机延后若干秒。
