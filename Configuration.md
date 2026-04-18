@@ -25,7 +25,7 @@ Notes:
 
 * `__AT__` must be uppercase and has two underscores on both sides.
 * The cron expression uses five or six space-separated fields:
-  * second (optional)
+  * second (this is optional)
   * minute
   * hour
   * day
@@ -124,13 +124,6 @@ processes:
     # Environment variables for all instances of this process
     env:
       PORT: 5500
-
-  cron_cleanup:
-    # Run this process on a schedule. The cron expression uses five or six
-    # space-separated fields. If present, the optional first field is second.
-    at: "*/10 * * * * *"
-    # Randomly delay each scheduled run by up to this many seconds.
-    random_delay: 600
 ```
 
 ### `Procfile.local`
@@ -146,12 +139,19 @@ processes:
 
 ### Scheduled Processes in the Options Files
 
-You can also define schedules in options files instead of in the `Procfile`:
+You can also define schedules in the options files by using `at:` instead of the
+special `Procfile` syntax.
 
 ```yaml
 processes:
   cron_cleanup:
+    # Run this process on a schedule. The cron expression uses five or six
+    # space-separated fields. If present, the optional first field is second.
+    # WARNING: if you later remove `at` from an existing scheduled process and
+    # reload, Procodile will treat it as a normal long-running process under the
+    # current implementation.
     at: "*/10 * * * * *"
+    # Randomly delay each scheduled run by up to this many seconds.
     random_delay: 600
 ```
 

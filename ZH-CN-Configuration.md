@@ -122,7 +122,11 @@ processes:
   cron_cleanup:
     # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
     # 如果存在，可选的第一个字段是 second。
+    # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
+    # 如果存在，可选的第一个字段是 second。
     at: "*/10 * * * * *"
+    # 如果以后把一个已存在的 scheduled process 的 `at` 删掉然后执行 reload，
+    # 当前实现会把它当作普通的 long-running process 来处理。
     # 每次调度运行都会在这里指定的秒数范围内随机向后延迟。
     random_delay: 600
 ```
@@ -141,12 +145,17 @@ processes:
 
 ### 在 Options Files 中定义定时进程
 
-除了在 `Procfile` 中定义，你也可以在 options files 里定义 schedule：
+除了使用 `Procfile` 里的特殊语法，你也可以在 options files 里通过 `at:` 来定义 schedule：
 
 ```yaml
 processes:
   cron_cleanup:
+    # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
+    # 如果存在，可选的第一个字段是 second。
+    # WARNING: 如果以后把一个已存在的 scheduled process 的 `at` 删掉然后执行
+    # reload，当前实现会把它当作普通的 long-running process 来处理。
     at: "*/10 * * * * *"
+    # 每次调度运行都会在这里指定的秒数范围内随机向后延迟。
     random_delay: 600
 ```
 
