@@ -19,7 +19,7 @@ worker: bundle exec rake app:worker
 
 每一项都定义了一个进程名和要执行的命令。
 
-你也可以在 `Procfile.options` 和 `Procfile.local` 里定义额外配置（`Procfile.local` 会覆盖 `Procfile.options`）。
+你也可以在 `Procfile` 同目录下创建 `Procfile.options` 和 `Procfile.local` 文件，里面定义额外配置（`Procfile.local` 会覆盖 `Procfile.options`）。
 
 更多内容见 [[配置|ZH-CN-Configuration]]。
 
