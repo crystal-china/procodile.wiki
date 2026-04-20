@@ -1,4 +1,4 @@
-Procodile 使用 `Procfile` 来定义进程，也可以通过 `Procfile.options` 和 `Procfile.local` 提供额外配置。
+Procodile 使用 `Procfile` 来定义进程，也可以通过**同目录下**的 `Procfile.options` 和 `Procfile.local` 文件提供额外配置。
 
 ## `Procfile`
 
