@@ -8,7 +8,7 @@
 
 如果省略，Procodile 会使用当前工作目录以及默认的 `Procfile`。
 
-## `start`
+## `start` 命令
 
 `procodile start` 会按当前配置启动进程。如果 supervisor 尚未运行，它会先把 supervisor 启动起来。
 Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外操心这一点。
@@ -37,7 +37,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 如果你执行 `start -p some_scheduled_job`，这个 job 会被重新启用，但仍然不会马上执行。
 
-## `stop`
+## `stop` 命令
 
 `procodile stop` 会停止正在运行的进程。默认情况下，supervisor 会继续在后台运行。
 
@@ -59,7 +59,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 如果一个进程已经从 `Procfile` 中移除，但它还在运行，那么 `stop -p process_name` 仍然是允许的。这也是停止这种“已移除但仍在运行”的进程的标准方式。
 
-## `restart`
+## `restart` 命令
 
 `procodile restart` 会重启配置中的进程，同时也会确保运行中的实例数量和当前配置一致。
 
@@ -87,7 +87,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 在完整的 `restart` 过程中，那些“已从 Procfile 中移除但仍在运行”的进程会被跳过，并在命令输出中明确标出来。
 
-## `status`
+## `status` 命令
 
 `procodile status` 会打印 supervisor 以及所有已知进程的当前状态。
 
@@ -134,7 +134,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 如果某个进程已经从 `Procfile` 中移除，但仍然还在运行，`status` 会明确显示这一点。
 
-## `check_concurrency`
+## `check_concurrency` 命令
 
 `procodile check_concurrency` 会对比当前运行中的进程数量和配置中的 quantity，并在需要时启动或停止普通的长期运行进程。
 
@@ -142,7 +142,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 * `--no-reload` — 检查之前不要重新加载配置。
 
-## `log`
+## `log` 命令
 
 默认情况下，`procodile log` 会显示 Procodile 主日志；如果提供了 `--process`，则会显示指定进程的日志。
 
@@ -150,7 +150,7 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 * `-n LINES` — 显示最后 `LINES` 行。
 * `-p`, `--process PROCESS` — 显示给定进程的日志，而不是主 Procodile 日志。
 
-## `reload`
+## `reload` 命令
 
 `procodile reload` 会把 `Procfile` 和 options files 重新加载到正在运行的 supervisor 中。
 
@@ -169,11 +169,11 @@ Supervisor 进程本来就设计成长期驻留，因此通常不需要你额外
 
 关于代理行为，见 [[端口与代理|ZH-CN-Ports-&-Proxy]]。
 
-## `kill`
+## `kill` 命令
 
 `procodile kill` 是一个紧急命令。它会读取 `pids` 目录中的 PID，并向这些进程发送 `KILL`。因此，确保这个目录里只包含由 Procodile 管理的进程 PID 非常重要。
 
-## `run` 或 `exec`
+## `run` 或 `exec` 命令
 
 `procodile run` 会在已经加载配置环境的情况下执行一次性命令。`run` 和 `exec` 是等价的。
 
@@ -182,6 +182,6 @@ procodile run -- bundle exec rake test
 procodile exec -- bundle exec rake db:migrate
 ```
 
-## `console`
+## `console` 命令
 
 `procodile console` 会在应用环境已经加载好的情况下执行你配置的 `console_command`。详情见 [[配置|ZH-CN-Configuration]]。
