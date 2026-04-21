@@ -10,7 +10,7 @@
 
 Procodile 会从应用根目录中的 `Procfile` 读取进程定义。
 
-在项目根目录中创建`Procfile`，例如：
+创建`Procfile`，例如：
 
 ```yaml
 web: bundle exec puma -C config/puma.rb
