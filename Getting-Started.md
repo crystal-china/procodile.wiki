@@ -19,7 +19,7 @@ worker: bundle exec rake app:worker
 
 Each entry defines a process name and the command to run.
 
-You can also define additional configuration in `Procfile.options` and `Procfile.local` (`Procfile.local` overrides `Procfile.options`).
+You can also create `Procfile.options` and `Procfile.local` in the same directory as the `Procfile` to define additional configuration (`Procfile.local` overrides `Procfile.options`).
 
 For more details, see [[Configuration|Configuration]]. 
 
@@ -41,7 +41,7 @@ To start in the background, similar to [Foreman](https://github.com/theforeman/f
 procodile start
 ```
 
-When you do this, all the log output you saw previously will be saved into a `procodile.log` file in the root of your application.
+In this case, the log output you just saw in the terminal will be saved into a `procodile.log` file in the application root.
 
 For command details, see [start command](CLI-Reference#start).
 

@@ -122,8 +122,6 @@ processes:
   cron_cleanup:
     # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
     # 如果存在，可选的第一个字段是 second。
-    # 按计划执行这个进程。cron 表达式使用五个或六个以空格分隔的字段。
-    # 如果存在，可选的第一个字段是 second。
     at: "*/10 * * * * *"
     # 如果以后把一个已存在的 scheduled process 的 `at` 删掉然后执行 reload，
     # 当前实现会把它当作普通的 long-running process 来处理。

@@ -8,7 +8,7 @@ All commands accept:
 
 If omitted, Procodile uses the current working directory and `Procfile`.
 
-## `start`
+## `start` Command
 
 `procodile start` starts processes from the current configuration. If the supervisor is not already running, it will be started first.
 The supervisor process is designed to remain running at all times so you shouldn't need to worry about this.
@@ -37,7 +37,7 @@ Scheduled processes are not executed immediately by `start`. Starting them enabl
 
 If you run `start -p some_scheduled_job`, the job is enabled again, but it is still not executed immediately.
 
-## `stop`
+## `stop` Command
 
 `procodile stop` stops running processes. By default, the supervisor keeps running in the background.
 
@@ -59,7 +59,7 @@ For scheduled processes:
 
 If a process has been removed from the `Procfile` but is still running, `stop -p process_name` is still allowed. This is the supported way to terminate a removed-but-still-running process.
 
-## `restart`
+## `restart` Command
 
 `procodile restart` restarts configured processes and also ensures the configured quantity is correct.
 
@@ -87,7 +87,7 @@ If a process has been removed from the `Procfile`, `restart -p that_process` wil
 
 During a full `restart`, removed-but-still-running processes are skipped and reported as such in the command output.
 
-## `status`
+## `status` Command
 
 `procodile status` prints the current state of the supervisor and all known processes.
 
@@ -134,7 +134,7 @@ Status output includes supervisor-level proxy state and process-level proxy list
 
 If a process has been removed from the `Procfile` but is still running, `status` will show that explicitly.
 
-## `check_concurrency`
+## `check_concurrency` Command
 
 `procodile check_concurrency` compares the running process counts against the configured quantities and starts or stops normal long-running processes as needed.
 
@@ -142,7 +142,7 @@ It does not drive scheduled processes.
 
 * `--no-reload` — skip reloading configuration before checking.
 
-## `log`
+## `log` Command
 
 `procodile log` shows the main Procodile log by default, or a specific process log when `--process` is provided.
 
@@ -150,7 +150,7 @@ It does not drive scheduled processes.
 * `-n LINES` — show the last `LINES` lines.
 * `-p`, `--process PROCESS` — show the log for the given process instead of the main Procodile log.
 
-## `reload`
+## `reload` Command
 
 `procodile reload` reloads the `Procfile` and the options files into the running supervisor.
 
@@ -169,11 +169,11 @@ For environment precedence and reload behavior, see [[Environment Files|Environm
 
 For proxy behavior, see [[Ports & Proxy|Ports-&-Proxy]].
 
-## `kill`
+## `kill` Command
 
 `procodile kill` is an emergency command. It reads PIDs in your `pids` directory and sends `KILL` to those processes. This is why it's important that the directory is only used for Procodile managed processes. 
 
-## `run` or `exec`
+## `run` or `exec` Command
 
 `procodile run` executes a one-off command with the configured environment already loaded. `run` and `exec` are equivalent.
 
@@ -182,6 +182,6 @@ procodile run -- bundle exec rake test
 procodile exec -- bundle exec rake db:migrate
 ```
 
-## `console`
+## `console` Command
 
 `procodile console` runs your configured `console_command` with the application environment loaded. See [[Configuration|Configuration]] for details.

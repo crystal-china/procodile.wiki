@@ -1,8 +1,13 @@
 Welcome to the Procodile wiki.
 
-Procodile is a Procfile-based process manager for long-running applications. It can run in the foreground or in the background, and can start, stop, restart, and monitor multiple processes, manage logs and PID files, respawn failed processes, and support ports and proxy configuration.
+Procodile is a Procfile-based **process manager** for long-running applications.
+- It can run in the foreground or in the background.
+- It can start, stop, restart, and monitor multiple processes.
+- It can manage logs and PID files.
+- It can respawn failed processes.
+- It supports port allocation and proxy configuration.
 
-In addition to the functionality described above, this documentation also covers the new features available in the current Crystal implementation, including scheduled processes, runtime issues, improved reload semantics, environment file (.env) support, and the current behavior of the CLI commands.
+In addition to the functionality described above, this documentation also covers the new features only available in the current Crystal implementation, including scheduled processes, runtime issues, improved reload semantics, environment file (.env) support, and the current behavior of the CLI commands.
 
 The current implementation also fixes many issues from the original Ruby version and handles a wide range of edge cases more carefully, making Procodile more robust overall.
 
