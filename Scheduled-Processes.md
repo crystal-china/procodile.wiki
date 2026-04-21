@@ -150,6 +150,7 @@ Scheduled processes display schedule-specific status:
 * `Last Finished At`
 * `Last Exit Status`
 * `Last Run Duration`
+* `Random Delay` when configured, shown as the maximum delay
 
 They do not display daemon-only fields such as quantity or restart mode.
 

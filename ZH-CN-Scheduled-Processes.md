@@ -150,6 +150,7 @@ procodile restart -p cleanup.3
 * `Last Finished At`
 * `Last Exit Status`
 * `Last Run Duration`
+* `Random Delay`（如果配置了，会显示最大延迟）
 
 它们不会显示像 quantity 或 restart mode 这类只适用于 daemon 的字段。
 
