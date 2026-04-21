@@ -1,25 +1,27 @@
 ## 安装 Procodile
 
-最简单的上手方式，就是直接从 GitHub Releases 页面下载静态编译好的 `procodile` 二进制文件。目前提供 AMD64、ARM64 以及 Apple Darwin 的下载包。
+开始使用 Procodile 的最简单方式，是直接从 GitHub Releases 页面下载预先静态编译好的 `procodile` 二进制文件。当前提供 AMD64、ARM64 和 Apple Darwin 平台的安装包。
 
-下载完成后，记得将procodile的可执行文件加入PATH。
+下载完成后，请将 `procodile` 可执行文件所在目录加入系统的 `PATH` 环境变量。
 
->procodile工具还需要在当前运行的目录有 `Procfile` 文件才能正常运行，如下：
+需要注意的是，`procodile` 运行时要求当前工作目录中存在 `Procfile` 文件，否则无法正常启动。
+
 
 ## 创建 `Procfile`
 
 Procodile 会从应用根目录中的 `Procfile` 读取进程定义。
 
-创建`Procfile`，例如：
+例如，创建一个 `Procfile`：
 
 ```yaml
 web: bundle exec puma -C config/puma.rb
 worker: bundle exec rake app:worker
 ```
 
-每一项都定义了一个进程名和要执行的命令。
+其中，每一项都定义了一个进程名和要执行的命令。
 
-你也可以在 `Procfile` 同目录下创建 `Procfile.options` 和 `Procfile.local` 文件，里面定义额外配置（`Procfile.local` 会覆盖 `Procfile.options`）。
+你也可以在 `Procfile` 所在目录下创建 `Procfile.options` 和 `Procfile.local` 文件，用于定义额外配置。其中，`Procfile.local` 的配置会覆盖 `Procfile.options`。
+
 
 更多内容见 [[配置|ZH-CN-Configuration]]。
 
