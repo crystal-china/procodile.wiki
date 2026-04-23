@@ -3,10 +3,40 @@
 
 所有命令都支持：
 
-`--root`（或 `-r`），用于指定 application root，
-`--procfile`，用于指定非默认的 Procfile 路径。
+`--root`（或 `-r`），用于指定 application root。它可以是绝对路径，也可以是相对路径。
+`--procfile PATH`，用于指定 Procfile 路径。它可以是绝对路径、相对路径，或者当前目录下的另一个文件名。
 
-如果省略，Procodile 会使用当前工作目录以及默认的 `Procfile`。
+`--root` 决定 application root 以及其他基于 root 的路径，例如 `pid_root`、默认 `log_path`、`sock_path`、子进程 `chdir` 以及其他基于 root 的相对路径。
+`--procfile` 决定读取哪个 Procfile。对应的 options 文件总是基于 Procfile 路径派生。
+
+如果这两个选项都省略，Procodile 会使用当前工作目录和 `Procfile`。
+
+这两个选项可以一起使用。下面的例子展示了几种常见情况下最终使用的路径。
+
+示例：仅指定 `--root`
+
+* `procodile -r /my_app1`
+* application root：`/my_app1`
+* Procfile 路径：`/my_app1/Procfile`
+* options 路径：`/my_app1/Procfile.options`
+* local options 路径：`/my_app1/Procfile.local`
+
+示例：仅指定 `--procfile`
+
+* `procodile --procfile PFile`
+* Procfile 路径：`<current-working-directory>/PFile`
+* application root：`<current-working-directory>`
+* options 路径：`<current-working-directory>/PFile.options`
+* local options 路径：`<current-working-directory>/PFile.local`
+
+示例：同时指定 `--root` 和 `--procfile`
+
+* `procodile -r /my_app1 --procfile /my_app2/PFile`
+* application root：`/my_app1`
+* Procfile 路径：`/my_app2/PFile`
+* options 路径：`/my_app2/PFile.options`
+* local options 路径：`/my_app2/PFile.local`
+换句话说，`--root` 和 `--procfile` 可以指向不同目录。Procodile 允许这样做，但通常让它们保持一致会更清晰。
 
 ## `start` 命令
 

@@ -1,12 +1,43 @@
 The `procodile` command line tool is the primary way to interact with your application. It starts and stops processes, reloads configuration, reports status, and manages scheduled jobs.
 This page outlines each of the commands that are available along with the additional options that they support.
 
-All commands accept: 
+All commands accept:
 
-`--root` (or `-r`) to specify the application root, 
-`--procfile` to specify a non-default Procfile path. 
+`--root` (or `-r`) to specify the application root. It may be either an absolute path or a relative path.
+`--procfile PATH` to specify the Procfile path. It may be an absolute path, a relative path, or a different filename in the current directory.
 
-If omitted, Procodile uses the current working directory and `Procfile`.
+`--root` controls the application root and other root-based paths, such as `pid_root`, the default `log_path`, `sock_path`, child-process `chdir`, and other root-relative paths.
+`--procfile` controls which Procfile is read. The matching options files are always derived from the Procfile path.
+
+If both are omitted, Procodile uses the current working directory and `Procfile`.
+
+These two options can be used together. The examples below show the resulting paths in common cases.
+
+Example: only `--root`
+
+* `procodile -r /my_app1`
+* application root: `/my_app1`
+* Procfile path: `/my_app1/Procfile`
+* options path: `/my_app1/Procfile.options`
+* local options path: `/my_app1/Procfile.local`
+
+Example: only `--procfile`
+
+* `procodile --procfile PFile`
+* Procfile path: `<current-working-directory>/PFile`
+* application root: `<current-working-directory>`
+* options path: `<current-working-directory>/PFile.options`
+* local options path: `<current-working-directory>/PFile.local`
+
+Example: both `--root` and `--procfile`
+
+* `procodile -r /my_app1 --procfile /my_app2/PFile`
+* application root: `/my_app1`
+* Procfile path: `/my_app2/PFile`
+* options path: `/my_app2/PFile.options`
+* local options path: `/my_app2/PFile.local`
+
+In other words, `--root` and `--procfile` may point at different directories. Procodile allows this, but it is usually clearer to keep them aligned.
 
 ## `start` Command
 
